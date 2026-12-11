@@ -1,0 +1,226 @@
+{
+  "schema": "starry_character_forge_v1",
+  "brief": {
+    "id": "",
+    "skill_name": "",
+    "name": "",
+    "work": "",
+    "origin": "canon",
+    "language": "zh-CN",
+    "version": "1.0",
+    "timeline": "",
+    "user_identity": "",
+    "relationship": "",
+    "shared_history": "",
+    "experience": "",
+    "authored_at": ""
+  },
+  "sources": [
+    {
+      "key": "dialogue-source",
+      "url": "",
+      "retrieved_date": "",
+      "acquisition": ""
+    }
+  ],
+  "evidence": [
+    {
+      "id": "dialogue-excerpt-1",
+      "source_id": "dialogue-source",
+      "kind": "story_dialogue",
+      "scope": "",
+      "locator": "",
+      "excerpt": "",
+      "language": "zh-CN",
+      "scene": "",
+      "tone": "",
+      "speakers": []
+    }
+  ],
+  "units": {
+    "card-description": {
+      "text": "",
+      "kind": "fact",
+      "support": "direct",
+      "evidence_ids": [],
+      "depends_on": [],
+      "policy": "default",
+      "layer": "character",
+      "scope": "",
+      "review": "pending"
+    },
+    "card-personality": {
+      "text": "",
+      "kind": "interpretation",
+      "support": "inferred",
+      "evidence_ids": [],
+      "depends_on": [],
+      "policy": "default",
+      "layer": "character",
+      "scope": "",
+      "review": "pending"
+    },
+    "card-scenario": {
+      "text": "",
+      "kind": "original",
+      "support": "original",
+      "evidence_ids": [],
+      "depends_on": [],
+      "policy": "default",
+      "layer": "character",
+      "scope": "",
+      "review": "pending"
+    },
+    "card-first-mes": {
+      "text": "",
+      "kind": "original",
+      "support": "original",
+      "evidence_ids": [],
+      "depends_on": [],
+      "policy": "default",
+      "layer": "character",
+      "scope": "",
+      "review": "pending"
+    },
+    "card-mes-example": {
+      "text": "",
+      "kind": "fact",
+      "support": "direct",
+      "evidence_ids": ["dialogue-excerpt-1"],
+      "depends_on": [],
+      "policy": "default",
+      "layer": "character",
+      "scope": "",
+      "review": "pending"
+    },
+    "card-system-prompt": {
+      "text": "",
+      "kind": "policy",
+      "support": "policy",
+      "evidence_ids": [],
+      "depends_on": [],
+      "policy": "default",
+      "layer": "character",
+      "scope": "",
+      "review": "pending"
+    },
+    "card-post-history-instructions": {
+      "text": "",
+      "kind": "policy",
+      "support": "policy",
+      "evidence_ids": [],
+      "depends_on": [],
+      "policy": "default",
+      "layer": "character",
+      "scope": "",
+      "review": "pending"
+    },
+    "personal-entry-1": {
+      "text": "",
+      "kind": "fact",
+      "support": "direct",
+      "evidence_ids": [],
+      "depends_on": [],
+      "policy": "default",
+      "layer": "personal",
+      "scope": "",
+      "review": "pending"
+    },
+    "behavior-default-1": {
+      "text": "",
+      "kind": "interpretation",
+      "support": "inferred",
+      "evidence_ids": [],
+      "depends_on": [],
+      "policy": "default",
+      "layer": "character",
+      "scope": "",
+      "review": "pending"
+    }
+  },
+  "conditions": {},
+  "card": {
+    "spec": "chara_card_v3",
+    "spec_version": "3.0",
+    "data": {
+      "name": "",
+      "nickname": "",
+      "description": {"$ref": "card-description"},
+      "personality": {"$ref": "card-personality"},
+      "scenario": {"$ref": "card-scenario"},
+      "first_mes": {"$ref": "card-first-mes"},
+      "mes_example": {"$ref": "card-mes-example"},
+      "alternate_greetings": [],
+      "group_only_greetings": [],
+      "system_prompt": {"$ref": "card-system-prompt"},
+      "post_history_instructions": {"$ref": "card-post-history-instructions"},
+      "creator_notes": "",
+      "tags": [],
+      "creator": "",
+      "character_version": "1.0",
+      "extensions": {"talkativeness": 0.5}
+    }
+  },
+  "worldbooks": [
+    {
+      "id": "personal-character",
+      "layer": "personal",
+      "reference_type": "embedded",
+      "data": {
+        "name": "",
+        "description": "",
+        "scan_depth": 4,
+        "recursive_scanning": false,
+        "extensions": {},
+        "entries": [
+          {
+            "uid": "personal-character-entry-1",
+            "keys": [],
+            "secondary_keys": [],
+            "comment": "",
+            "content": {"$ref": "personal-entry-1"},
+            "constant": false,
+            "selective": false,
+            "insertion_order": 300,
+            "budget_priority": 0,
+            "enabled": true,
+            "position": "after_char",
+            "extensions": {}
+          }
+        ]
+      }
+    }
+  ],
+  "behaviors": [
+    {"unit": "behavior-default-1"}
+  ],
+  "profile": {},
+  "modeling": {
+    "schema": "forge_character_model_v1",
+    "contexts": [],
+    "patterns": [],
+    "expression": {
+      "unit_ids": [],
+      "dimensions": {
+        "cadence": {"observation": "", "evidence_ids": []},
+        "information_order": {"observation": "", "evidence_ids": []},
+        "certainty": {"observation": "", "evidence_ids": []},
+        "humor": {"observation": "", "evidence_ids": []},
+        "relationship_shift": {"observation": "", "evidence_ids": []}
+      },
+      "limits": ""
+    },
+    "tensions": [],
+    "tension_absence_reason": "",
+    "tests": [],
+    "review": {
+      "status": "not_executed",
+      "reviewer": "",
+      "reviewed_at": "",
+      "finding": "",
+      "subject_sha256": ""
+    }
+  },
+  "audits": [],
+  "revision_notes": []
+}

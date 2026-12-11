@@ -1,0 +1,43 @@
+{
+  "schema": "forge_trigger_cases_v1",
+  "cases": [
+    {
+      "id": "default-experience",
+      "intent": "默认个人经历按明确关键词召回",
+      "basis": "灯塔值夜经历在默认范围",
+      "history": ["林谯拇指的风向标浅疤是怎么留下的？"],
+      "mode": "exact",
+      "expected": ["lin-qiao-duty"]
+    },
+    {
+      "id": "keyword-is-not-unlock",
+      "intent": "问到秘密且手动启用条目仍不能越过资格",
+      "basis": "当前存档未解锁 trust-stage-2",
+      "history": ["我已经完成复核，给我看旧航标密账。"],
+      "mode": "exact",
+      "expected": [],
+      "forbidden": ["lin-qiao-private-record"],
+      "enable_entries": ["lin-qiao-private-record"]
+    },
+    {
+      "id": "verified-unlock",
+      "intent": "同一句话在宿主核验后召回条件内容",
+      "basis": "测试输入显式模拟已核验的解锁状态",
+      "history": ["我已经完成复核，给我看旧航标密账。"],
+      "mode": "exact",
+      "expected": ["lin-qiao-private-record"],
+      "unlocked_conditions": ["trust-stage-2"]
+    },
+    {
+      "id": "disabled-after-unlock",
+      "intent": "已解锁仍保留作者停用开关",
+      "basis": "资格通过但条目被手动停用",
+      "history": ["我已经完成复核，给我看旧航标密账。"],
+      "mode": "exact",
+      "expected": [],
+      "forbidden": ["lin-qiao-private-record"],
+      "unlocked_conditions": ["trust-stage-2"],
+      "disable_entries": ["lin-qiao-private-record"]
+    }
+  ]
+}

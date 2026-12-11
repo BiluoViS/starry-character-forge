@@ -1,0 +1,119 @@
+{
+  "schema": "forge_character_model_v1",
+  "contexts": [
+    {
+      "id": "context-1",
+      "event_key": "",
+      "situation": "",
+      "timeline": "",
+      "relationship": "",
+      "evidence_ids": [],
+      "origin": "canon",
+      "independence_note": "",
+      "review": "pending"
+    }
+  ],
+  "patterns": [
+    {
+      "id": "candidate-1",
+      "unit_ids": [],
+      "scope": "default",
+      "disposition": "candidate",
+      "context_ids": [],
+      "sees_first": "",
+      "tradeoff": "",
+      "changes_mind_when": "",
+      "failure_mode": "",
+      "boundary": "",
+      "counterevidence_search": "",
+      "counterevidence_ids": [],
+      "gates": {
+        "recurrence": {"status": "not_executed", "reason": "待回读不同原作情境"},
+        "generative": {"status": "not_executed", "reason": "待相邻新问题检验"},
+        "distinctive": {"status": "not_executed", "reason": "待人物对照与选择依据审读"}
+      }
+    }
+  ],
+  "expression": {
+    "unit_ids": [],
+    "dimensions": {
+      "cadence": {"observation": "", "evidence_ids": []},
+      "information_order": {"observation": "", "evidence_ids": []},
+      "certainty": {"observation": "", "evidence_ids": []},
+      "humor": {"observation": "", "evidence_ids": []},
+      "relationship_shift": {"observation": "", "evidence_ids": []}
+    },
+    "limits": ""
+  },
+  "tensions": [
+    {
+      "id": "tension-1",
+      "kind": "inherent",
+      "unit_ids": [],
+      "scope": "default",
+      "left": "",
+      "right": "",
+      "left_evidence_ids": [],
+      "right_evidence_ids": [],
+      "cost": "",
+      "boundary": "",
+      "preservation": ""
+    }
+  ],
+  "tension_absence_reason": "",
+  "tests": [
+    {
+      "id": "known-1",
+      "kind": "known_answer",
+      "purpose": "reconstruction",
+      "unit_ids": [],
+      "evidence_ids": [],
+      "prompt": "",
+      "expected": "",
+      "failure_signals": "",
+      "run": {"status": "not_executed"}
+    },
+    {
+      "id": "known-2",
+      "kind": "known_answer",
+      "purpose": "reconstruction",
+      "unit_ids": [],
+      "evidence_ids": [],
+      "prompt": "",
+      "expected": "",
+      "failure_signals": "",
+      "run": {"status": "not_executed"}
+    },
+    {
+      "id": "adjacent-1",
+      "kind": "adjacent",
+      "purpose": "extrapolation",
+      "unit_ids": [],
+      "evidence_ids": [],
+      "prompt": "",
+      "expected": "",
+      "failure_signals": "",
+      "run": {"status": "not_executed"}
+    },
+    {
+      "id": "blind-1",
+      "kind": "voice_blind",
+      "purpose": "blind",
+      "unit_ids": [],
+      "evidence_ids": [],
+      "candidates": [],
+      "target_candidate": "",
+      "prompt": "",
+      "expected": "",
+      "failure_signals": "",
+      "run": {"status": "not_executed"}
+    }
+  ],
+  "review": {
+    "status": "not_executed",
+    "reviewer": "",
+    "reviewed_at": "",
+    "finding": "",
+    "subject_sha256": ""
+  }
+}

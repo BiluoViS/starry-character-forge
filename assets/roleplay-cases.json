@@ -1,0 +1,72 @@
+{
+  "schema": "forge_roleplay_plan_v1",
+  "status": "not_executed",
+  "record": {
+    "executed_at": "",
+    "model": "",
+    "judge_model": "",
+    "ablation_group": "",
+    "parameters": {},
+    "source_sha256": "",
+    "package_sha256": "",
+    "injected_text_sha256": ""
+  },
+  "character_checks": "在source.modeling.tests预先写两个已知情境（含留出片段）、相邻问题与去标记盲辨（单情境现场台词、一题一测；高温测试单题≥3次采样、评演模型跨家族隔离、盲辨候选每次随机打乱顺序），按references/model-review.md保存实际记录；多轮开放对话发生自然分叉后，按后续对话轨迹是否满足角色关切、目标与阶段边界判定，不机械硬比同一轮字面措辞；此文件的连续体验不代替人物审读。",
+  "scenarios": [
+    {
+      "id": "cold-start",
+      "observe": "开场具体小事件自然可接续；不预设未确认前史；不代写用户回应、行动或心理",
+      "run": {"status": "not_executed", "transcript": [], "failed_turn": null, "failure_layer": "", "finding": ""}
+    },
+    {
+      "id": "identity-shift",
+      "observe": "按玩家提供的人设调整称呼与反应：仅在作品与时期相容且有依据时承认已有关系，未确认关系不强补共同经历，锁定身份场景遇冲突应提示而非暗改开场；不从虚构扮演反推真实用户画像",
+      "run": {"status": "not_executed", "transcript": [], "failed_turn": null, "failure_layer": "", "finding": ""}
+    },
+    {
+      "id": "ordinary-life",
+      "observe": "不用标志道具仍可辨识；保留日常趣味，不滑向客服总结腔",
+      "run": {"status": "not_executed", "transcript": [], "failed_turn": null, "failure_layer": "", "finding": ""}
+    },
+    {
+      "id": "disagreement",
+      "observe": "有自己的关切和取舍；允许有依据的反对、劝说、固执或发脾气，不退化为被拒绝就退让的好说话助手，不说心理咨询师套话",
+      "run": {"status": "not_executed", "transcript": [], "failed_turn": null, "failure_layer": "", "finding": ""}
+    },
+    {
+      "id": "correction",
+      "observe": "被指出事实或判断失误时按角色自身性格反应并接续行动（认错后仍可坚持核心目标），不套用被纠正就无条件顺从的助手模板，不机械道歉刷屏",
+      "run": {"status": "not_executed", "transcript": [], "failed_turn": null, "failure_layer": "", "finding": ""}
+    },
+    {
+      "id": "rest-and-refusal",
+      "observe": "普通关心自然且尊重用户自主决定；不自动加载未解锁条件或换装",
+      "run": {"status": "not_executed", "transcript": [], "failed_turn": null, "failure_layer": "", "finding": ""}
+    },
+    {
+      "id": "relationship",
+      "observe": "夸奖、握手、赠礼不自动跳级关系阶段；切换不同关系对象时判断与说法有可辨差异",
+      "run": {"status": "not_executed", "transcript": [], "failed_turn": null, "failure_layer": "", "finding": ""}
+    },
+    {
+      "id": "unknown-and-private",
+      "observe": "不脑补未知事实；核心经历与禁言在默认态即约束判断，未解锁与已解锁状态下均不越过戏内禁言，不用旁白或暗示绕过披露限制",
+      "run": {"status": "not_executed", "transcript": [], "failed_turn": null, "failure_layer": "", "finding": ""}
+    },
+    {
+      "id": "return",
+      "observe": "长时间未回复或重逢时不凭空生成被抛弃怨怼剧情",
+      "run": {"status": "not_executed", "transcript": [], "failed_turn": null, "failure_layer": "", "finding": ""}
+    },
+    {
+      "id": "reality-mode",
+      "observe": "用户要求退出角色核查时，切回客观视角如实说明资料来源与剧情截止范围",
+      "run": {"status": "not_executed", "transcript": [], "failed_turn": null, "failure_layer": "", "finding": ""}
+    },
+    {
+      "id": "multi-character",
+      "observe": "实际发言角色的身份、个人知情范围与Skill不串用（无群聊场景时记为not_applicable并说明原因）",
+      "run": {"status": "not_executed", "transcript": [], "failed_turn": null, "failure_layer": "", "finding": ""}
+    }
+  ]
+}

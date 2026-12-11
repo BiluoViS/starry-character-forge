@@ -1,0 +1,45 @@
+# Character Forge 维护约定
+
+本目录是 `starry-character-forge` 的独立仓库，位于 Starry 多仓工作区内，
+与 Flutter 主应用 `../starry` 同级。
+
+## 文件归属
+
+- `SKILL.md`、`references/`、`assets/` 是制作 Skill 的唯一文档维护源。
+- `scripts/forge.py` 是独立分发的启动入口。
+- `bin/starry-forge` 与 `.NOTICES` 是随包提供的 macOS ARM64 工具；
+  工程实现仍在 `../starry/lib/core/forge`，共用三个纯 Dart 产品包。
+- `../starry/assets/skills/starry-character-forge` 是生成的内置文档副本，
+  `../.trae/skills/starry-character-forge` 是工作区安装副本，不单独修改。
+- 角色成果和验收附件放工作区 `deliverables/`，不混入 Skill。
+
+## 同步与验证
+
+修改文档后，在 `../starry` 执行：
+
+```sh
+dart run tools/dart/prepare_builtin_skills.dart
+dart run tools/dart/prepare_builtin_skills.dart --check
+dart run tools/dart/prepare_forge_runtime.dart
+dart run tools/dart/prepare_forge_runtime.dart --check
+```
+
+文档清单或运行实现改变后，在系统临时目录重新构建原生工具：
+
+```sh
+sh tools/build_forge.sh /绝对路径/临时目录/starry-forge
+python3 tools/package_forge_skill.py /绝对路径/临时打包目录 \
+  --macos-arm64-binary /绝对路径/临时目录/starry-forge --install-workspace
+```
+
+核验通过后，把新程序及相邻 `.NOTICES` 同步到本仓 `bin/`。
+打包器只收入口、规范、模板和工具，不将本文件或 Git 元数据分发给 Agent。
+在本仓可直接验证教学作者源：
+
+```sh
+python3 scripts/forge.py validate \
+  --source assets/minimal-runnable-example.json \
+  --cases assets/minimal-trigger-cases.json
+```
+
+不自动提交、推送、建远端仓或触发 CI；相关操作须有用户明确授权。

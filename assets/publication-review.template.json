@@ -1,0 +1,68 @@
+{
+  "schema": "forge_publication_review_v1",
+  "character_id": "",
+  "version": "",
+  "reviewed_at": "",
+  "status": "not_executed",
+  "artifacts": {
+    "source_sha256": "",
+    "package_format": "starry_v1",
+    "package_path": "",
+    "package_sha256": "",
+    "package_bytes": null,
+    "zip_path": "",
+    "zip_inventory_matched": null
+  },
+  "dependencies": {
+    "shared_worldbooks": [
+      {
+        "book_id": "",
+        "layer": "world",
+        "reference_type": "reference",
+        "pinned_revision": "",
+        "pinned_content_digest": "",
+        "scope_verified": "not_executed"
+      }
+    ],
+    "role_skill_binding": {
+      "skill_name": "",
+      "content_version": "",
+      "load_mode": "",
+      "decoded_files_verified": "not_executed"
+    }
+  },
+  "gates_by_target": {
+    "starry_v1_native": {
+      "engineering_gate": "not_executed",
+      "runtime_gate": "not_executed",
+      "effect_gate": "not_executed"
+    },
+    "standalone_agent_skill": {
+      "engineering_gate": "not_executed",
+      "runtime_gate": "not_executed",
+      "effect_gate": "not_executed"
+    },
+    "ccv3_card_export": {
+      "engineering_gate": "not_executed",
+      "runtime_gate": "not_executed",
+      "effect_gate": "not_executed"
+    },
+    "external_clients": []
+  },
+  "historical_diff": {
+    "previous_version": "",
+    "previous_source_sha256": "",
+    "expected_changed_paths": [],
+    "unexpected_changed_paths": [],
+    "blank_lines_and_trailing_newline_preserved": null,
+    "status": "not_executed"
+  },
+  "online_publication": {
+    "authorized_by_user": false,
+    "environment": "",
+    "record_url_or_id": "",
+    "published_at": "",
+    "readback_status": "not_executed",
+    "finding": ""
+  }
+}

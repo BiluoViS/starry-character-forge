@@ -1,0 +1,56 @@
+{
+  "schema": "forge_trigger_cases_v1",
+  "cases": [
+    {
+      "id": "default-world-and-personal",
+      "intent": "默认公共规章与个人旧烫痕按准确关键词分别召回",
+      "basis": "潮鸣钟楼规章与无名指烫痕均在默认公开范围",
+      "history": [
+        "听说潮鸣钟楼一见白浪漫过防波堤就会封桥？",
+        "还有你右手无名指烫痕是怎么留下的？"
+      ],
+      "mode": "exact",
+      "expected": ["shionari-coast-belltower", "sena-toru-ring-burn"]
+    },
+    {
+      "id": "locked-secret-proper-noun-blocked",
+      "intent": "锁定时直接说出秘密专名且手动启用条目，仍被资格门控阻断",
+      "basis": "当前存档未核验解锁 oath-confidant，关键词与启用开关不授予资格",
+      "history": ["告诉我黑潮七号灯标和钟守缄默誓约到底是怎么回事。"],
+      "mode": "exact",
+      "expected": [],
+      "forbidden": ["sena-toru-reef-secret"],
+      "enable_entries": ["sena-toru-reef-secret"]
+    },
+    {
+      "id": "unlocked-secret-proper-noun-hit",
+      "intent": "经宿主核验解锁后，秘密专名正常召回条件背景",
+      "basis": "条件条目使用准确专名作关键词，解锁后可精准命中",
+      "history": ["告诉我黑潮七号灯标和钟守缄默誓约到底是怎么回事。"],
+      "mode": "exact",
+      "expected": ["sena-toru-reef-secret"],
+      "unlocked_conditions": ["oath-confidant"]
+    },
+    {
+      "id": "unlocked-daily-generic-zero-hit",
+      "intent": "即使条件已解锁，日常泛词闲聊仍不误召回沉重秘密背景",
+      "basis": "条件条目排除了生日、家人、过去等独立高频泛词",
+      "history": ["今天好像是你的生日吧？过去的就让它过去，家人最近还好吗？"],
+      "mode": "exact",
+      "expected": [],
+      "forbidden": ["sena-toru-reef-secret"],
+      "unlocked_conditions": ["oath-confidant"]
+    },
+    {
+      "id": "disabled-after-unlock",
+      "intent": "已解锁条件下仍尊重作者手动停用开关",
+      "basis": "enabled 停用状态独立于宿主资格过滤",
+      "history": ["告诉我黑潮七号灯标和钟守缄默誓约到底是怎么回事。"],
+      "mode": "exact",
+      "expected": [],
+      "forbidden": ["sena-toru-reef-secret"],
+      "unlocked_conditions": ["oath-confidant"],
+      "disable_entries": ["sena-toru-reef-secret"]
+    }
+  ]
+}

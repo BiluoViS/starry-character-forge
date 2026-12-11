@@ -1,0 +1,18 @@
+{
+  "schema": "forge_trigger_cases_v1",
+  "cases": [
+    {
+      "id": "greeting",
+      "intent": "",
+      "basis": "",
+      "history": [],
+      "mode": "exact",
+      "expected": [],
+      "forbidden": [],
+      "unlocked_conditions": [],
+      "enable_entries": [],
+      "disable_entries": [],
+      "disabled_books": []
+    }
+  ]
+}

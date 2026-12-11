@@ -1,0 +1,40 @@
+{
+  "schema": "forge_correction_record_v1",
+  "character_id": "",
+  "base_version": "",
+  "target_version": "",
+  "recorded_at": "",
+  "trigger_type": "user_correction",
+  "issue_summary": "",
+  "authority_boundary_check": {
+    "target_layer": "static_authoring_source",
+    "reason": "确认属于经作者裁定的公共设定或角色表达修正；若仅为单局会话内特定用户的临时偏好或剧情进度，必须留给宿主会话记忆/存档状态，严禁写回source.json。"
+  },
+  "evidence_changes": {
+    "added_source_keys": [],
+    "added_evidence_ids": [],
+    "conflicted_or_deprecated_evidence_ids": []
+  },
+  "impact": {
+    "directly_modified_unit_ids": [],
+    "transitive_downstream_unit_ids": [],
+    "affected_projections": {
+      "card_fields": [],
+      "worldbook_entry_uids": [],
+      "role_skill_files": []
+    }
+  },
+  "invalidation": {
+    "reset_units_to_pending": true,
+    "modeling_review_invalidated": true,
+    "invalidated_modeling_test_ids": [],
+    "invalidated_trigger_case_ids": [],
+    "invalidated_roleplay_scenario_ids": []
+  },
+  "verification": {
+    "document_review_status": "not_executed",
+    "validator_run_status": "not_executed",
+    "retest_status": "not_executed",
+    "finding": ""
+  }
+}
