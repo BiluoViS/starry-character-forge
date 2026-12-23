@@ -1,0 +1,6 @@
+# The public authoring payload is byte-locked across checkout platforms.
+/SKILL.md text eol=lf
+/assets/**/*.md text eol=lf
+/assets/**/*.json text eol=lf
+/references/**/*.md text eol=lf
+/references/**/*.json text eol=lf
