@@ -70,10 +70,29 @@ def inventory(root):
             for p in sorted(root.rglob("*")) if p.is_file()}
 
 
+def require_new_outputs(*paths, protected_roots=()):
+    resolved = []
+    for value in paths:
+        if value is None:
+            continue
+        path = Path(value)
+        require(path.is_absolute() and path.parent.is_dir()
+                and not path.exists() and not path.is_symlink(),
+                "choose a new absolute output path under an existing parent")
+        # Treat casing consistently even for data on a Windows mount.
+        resolved.append(tuple(part.casefold() for part in path.resolve().parts))
+    require(len(resolved) == len(set(resolved)), "output and report must be distinct paths")
+    for raw in protected_roots:
+        root = Path(raw)
+        require(root.is_absolute(), "explicit absolute historical directory required")
+        prefix = tuple(part.casefold() for part in root.resolve(strict=True).parts)
+        require(all(path[:len(prefix)] != prefix for path in resolved),
+                "output or report cannot be inside a selected historical source")
+
+
 def save_new(path, value):
     path = Path(path)
-    require(path.is_absolute() and path.parent.is_dir() and not path.exists(),
-            "choose a new absolute report path under an existing parent")
+    require_new_outputs(path)
     with path.open("x", encoding="utf-8", newline="") as stream:
         json.dump(value, stream, ensure_ascii=False, indent=2)
         stream.write("\n")
@@ -153,12 +172,13 @@ def batch_build(spec, output):
                for key in ("trigger_cases", "exact_cases", "constraints_cases")}}
 
 
-def archive_versions(spec, destination):
+def archive_versions(spec, destination, *, report=None):
     destination = Path(destination)
-    require(destination.is_absolute() and destination.parent.is_dir() and not destination.exists(),
-            "new absolute archive path required")
     groups = spec.get("groups", [])
     require(groups and len({g["label"].casefold() for g in groups}) == len(groups), "unique explicit version groups required")
+    require_new_outputs(destination, report,
+                        protected_roots=[row["directory"] for group in groups
+                                         for row in group.get("roots", [])])
     entries = []
     selected_inventories = []
     stats = []
@@ -172,8 +192,6 @@ def archive_versions(spec, destination):
             prefix = portable(label + "/" + row["name"])
             root = Path(row["directory"])
             inv = inventory(root)
-            require(not destination.resolve().is_relative_to(root.resolve()),
-                    "archive output cannot be inside a selected historical source")
             require(inv, "empty selected directory")
             selected_inventories.append((root, inv))
             for rel, expected in inv.items():
@@ -184,7 +202,12 @@ def archive_versions(spec, destination):
         require(len(identities) == len(set(identities)), "duplicate role directory in a version group")
         stats.append({"label": label, "role_directory_snapshots": len(identities), "files": count})
     names = [name for name, _, _ in entries]
-    require(len(names) == len({n.casefold() for n in names}), "archive member collision; retain source-specific subdirectories")
+    folded_names = {name.casefold() for name in names}
+    require(len(names) == len(folded_names), "archive member collision; retain source-specific subdirectories")
+    for name in folded_names:
+        parts = name.split("/")
+        require(all("/".join(parts[:i]) not in folded_names for i in range(1, len(parts))),
+                "archive file/directory member collision; retain source-specific subdirectories")
     # Validate complete scope BEFORE creating any archive, then publish verified bytes exclusively.
     with tempfile.TemporaryDirectory(prefix="forge-archive-", dir=destination.parent) as temp:
         stage = Path(temp) / "archive.zip"
@@ -222,18 +245,19 @@ def main():
     args = parser.parse_args()
     try:
         spec = read_json(args.manifest)
-        if args.report:
-            require(args.report.is_absolute() and args.report.parent.is_dir() and not args.report.exists(), "new report required")
         if args.command == "snapshot":
+            require_new_outputs(args.output, args.report, protected_roots=spec.get("roots", []))
             result = snapshot(spec)
             save_new(args.output, result)
         elif args.command == "check-protection":
+            require_new_outputs(args.output, args.report, protected_roots=spec.get("roots", {}))
             result = compare_snapshot(spec)
             save_new(args.output, result)
         elif args.command == "build":
+            require_new_outputs(args.report)
             result = batch_build(spec, args.output)
         else:
-            result = archive_versions(spec, args.output)
+            result = archive_versions(spec, args.output, report=args.report)
         if args.report:
             save_new(args.report, result)
         print(json.dumps(result, ensure_ascii=False, indent=2))

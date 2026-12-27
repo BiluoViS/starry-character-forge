@@ -4,6 +4,8 @@ import copy
 import hashlib
 import json
 import tempfile
+import subprocess
+import sys
 import unittest
 from pathlib import Path
 import zipfile
@@ -185,6 +187,142 @@ class BatchContracts(unittest.TestCase):
             with self.assertRaises(ValueError):
                 archive_versions(spec, out)
 
+    def test_file_directory_member_conflict_is_rejected_before_publish(self):
+        for directory_name in ("card", "CARD"):
+            with self.subTest(directory_name=directory_name), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                a, b = root / "a", root / "b"
+                a.mkdir()
+                (a / "card").write_bytes(b"ordinary file")
+                (b / directory_name).mkdir(parents=True)
+                (b / directory_name / "entry").write_bytes(b"ordinary entry")
+                before = snapshot({"roots": [str(a), str(b)]})
+                spec = {"groups": [{"label": "v1", "roots": [
+                    {"name": "role", "directory": str(a)},
+                    {"name": "role", "directory": str(b)}]}]}
+                output = root / "bad.zip"
+                with self.assertRaisesRegex(ValueError, "file/directory"):
+                    archive_versions(spec, output)
+                self.assertFalse(output.exists())
+                self.assertEqual(compare_snapshot(before)["status"], "passed")
+
+    def test_shared_directory_members_restore_and_preserve_originals(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            a, b = root / "a", root / "b"
+            for folder, name, data in ((a, "one", b"first"), (b, "two", b"second")):
+                (folder / "card").mkdir(parents=True)
+                (folder / "card" / name).write_bytes(data)
+            before = snapshot({"roots": [str(a), str(b)]})
+            spec = {"groups": [{"label": "v1", "roots": [
+                {"name": "role", "directory": str(a)},
+                {"name": "role", "directory": str(b)}]}]}
+            output = root / "good.zip"
+            self.assertEqual(archive_versions(spec, output)["status"], "passed")
+            restored = root / "restored"
+            with zipfile.ZipFile(output) as archive:
+                archive.extractall(restored)
+            self.assertEqual((restored / "v1/role/card/one").read_bytes(), b"first")
+            self.assertEqual((restored / "v1/role/card/two").read_bytes(), b"second")
+            self.assertEqual(compare_snapshot(before)["status"], "passed")
+
+    def archive_cli(self, command, manifest, output, report=None):
+        script = Path(__file__).with_name("batch_ops.py")
+        args = [sys.executable, "-B", str(script), command, "--manifest", str(manifest),
+                "--output", str(output)]
+        if report is not None:
+            args += ["--report", str(report)]
+        return subprocess.run(args, capture_output=True, text=True, encoding="utf-8")
+
+    def test_archive_report_cannot_change_protected_source(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = root / "source"
+            source.mkdir()
+            (source / "one.txt").write_bytes(b"ordinary")
+            before = snapshot({"roots": [str(source)]})
+            manifest = root / "manifest.json"
+            manifest.write_text(json.dumps({"groups": [{"label": "v1", "roots": [
+                {"name": "role", "directory": str(source)}]}]}), encoding="utf-8")
+            output, report = root / "archive.zip", source / "report.json"
+            result = self.archive_cli("archive", manifest, output, report)
+            self.assertNotEqual(result.returncode, 0,
+                                (result.stdout, compare_snapshot(before), output.exists()))
+            self.assertIn("historical source", result.stdout)
+            self.assertFalse(output.exists())
+            self.assertFalse(report.exists())
+            self.assertEqual(compare_snapshot(before)["status"], "passed")
+
+    def test_archive_report_same_destination_rejected_before_publish(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = root / "source"
+            source.mkdir()
+            (source / "one.txt").write_bytes(b"ordinary")
+            manifest = root / "manifest.json"
+            manifest.write_text(json.dumps({"groups": [{"label": "v1", "roots": [
+                {"name": "role", "directory": str(source)}]}]}), encoding="utf-8")
+            output = root / "archive.zip"
+            result = self.archive_cli("archive", manifest, output, output)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertFalse(output.exists(), result.stdout)
+
+    def test_snapshot_and_protection_reports_cannot_change_protected_source(self):
+        for command in ("snapshot", "check-protection"):
+            for protected_output in ("output", "report"):
+                with self.subTest(command=command, protected_output=protected_output), tempfile.TemporaryDirectory() as tmp:
+                    root = Path(tmp)
+                    source = root / "source"
+                    source.mkdir()
+                    (source / "one.txt").write_bytes(b"ordinary")
+                    before = snapshot({"roots": [str(source)]})
+                    manifest = root / "manifest.json"
+                    spec = before if command == "check-protection" else {"roots": [str(source)]}
+                    manifest.write_text(json.dumps(spec), encoding="utf-8")
+                    output = (source if protected_output == "output" else root) / "result.json"
+                    report = (source if protected_output == "report" else root) / "report.json"
+                    result = self.archive_cli(command, manifest, output, report)
+                    self.assertNotEqual(result.returncode, 0,
+                                        (result.stdout, compare_snapshot(before)))
+                    self.assertFalse(output.exists())
+                    self.assertFalse(report.exists())
+                    self.assertEqual(compare_snapshot(before)["status"], "passed")
+
+    def test_protection_external_outputs_and_source_unchanged(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = root / "source"
+            source.mkdir()
+            (source / "one.txt").write_bytes(b"ordinary")
+            manifest = root / "manifest.json"
+            manifest.write_text(json.dumps({"roots": [str(source)]}), encoding="utf-8")
+            baseline, report = root / "baseline.json", root / "snapshot-report.json"
+            result = self.archive_cli("snapshot", manifest, baseline, report)
+            self.assertEqual(result.returncode, 0, result.stdout)
+            self.assertEqual(json.loads(baseline.read_bytes()), json.loads(report.read_bytes()))
+            checked, checked_report = root / "check.json", root / "check-report.json"
+            result = self.archive_cli("check-protection", baseline, checked, checked_report)
+            self.assertEqual(result.returncode, 0, result.stdout)
+            self.assertEqual(json.loads(checked.read_bytes())["status"], "passed")
+            self.assertEqual(json.loads(checked.read_bytes()), json.loads(checked_report.read_bytes()))
+            self.assertEqual(compare_snapshot(json.loads(baseline.read_bytes()))["status"], "passed")
+    def test_archive_external_report_and_source_unchanged(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = root / "source"
+            source.mkdir()
+            (source / "one.txt").write_bytes(b"ordinary")
+            before = snapshot({"roots": [str(source)]})
+            manifest = root / "manifest.json"
+            manifest.write_text(json.dumps({"groups": [{"label": "v1", "roots": [
+                {"name": "role", "directory": str(source)}]}]}), encoding="utf-8")
+            output, report = root / "archive.zip", root / "report.json"
+            result = self.archive_cli("archive", manifest, output, report)
+            self.assertEqual(result.returncode, 0, result.stdout)
+            self.assertEqual(json.loads(report.read_bytes())["status"], "passed")
+            with zipfile.ZipFile(output) as archive:
+                self.assertEqual(archive.read("v1/role/one.txt"), b"ordinary")
+            self.assertEqual(compare_snapshot(before)["status"], "passed")
     def test_collision_checked_before_write(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
