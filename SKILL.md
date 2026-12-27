@@ -57,3 +57,8 @@ Windows PowerShell 用 `& $env:STARRY_FORGE_BIN` 替代上述程序位置。带�
 - 卡片与 Skill 例句同源且符合当前时期状态；核心经历与禁言在默认层约束判断，条件正文不泄漏至默认表面。
 - 社区首版每张必过核心事实、人物辨识度、具体可接续开场与实际可导入；抽样实聊与独立机评按实况分列，不伪造 `passed`。
 - 空白字段、完整张力键表、修订记录四键、路径清单、范围与枚举按唯一字段契约核验。
+
+## 复查、修订与批次
+
+1. [逐项裁决](references/review-and-adjudication.md)前先读实际资产和当前作者源。确认错误、合理保留、证据不足分别记录在 [裁决单](assets/review-finding.template.json)。依赖关系不能证明重复注入，须核对最终提示词。
+2. 按[语义审读](references/semantic-review.md)逐处核验原文、反证与同义表达。语义台账与原生人物审计分别通过才可声称两项完成。仅改审读状态不能代替读原文。参见[回归反例](references/incident-regressions.md)。

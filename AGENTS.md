@@ -43,3 +43,7 @@ STARRY_FORGE_BIN=/绝对路径/已验证程序 python3 scripts/forge.py validate
 ```
 
 不自动提交、推送、建远端仓或触发 CI；相关操作须有用户明确授权。
+
+## 独立工具与工作区验证
+
+- 原生工具维护校验、投影、草稿、编解码和人物测试判据。scripts/semantic_review.py 只处理外置台账。运行 `python -B scripts/test_review_ops.py` 验证；涉及前后版本 impact 的断言需要真实配对原生工具。
