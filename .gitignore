@@ -6,3 +6,6 @@ __pycache__/
 /.venv/
 /build/
 /dist/
+
+# Generated platform tools and corresponding notice sidecars; never source.
+/bin/
