@@ -65,6 +65,7 @@
     {
       "id": "known-1",
       "kind": "known_answer",
+      "context_ids": [],
       "purpose": "reconstruction",
       "unit_ids": [],
       "evidence_ids": [],
@@ -76,6 +77,7 @@
     {
       "id": "known-2",
       "kind": "known_answer",
+      "context_ids": [],
       "purpose": "reconstruction",
       "unit_ids": [],
       "evidence_ids": [],
