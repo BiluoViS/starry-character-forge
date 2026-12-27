@@ -40,6 +40,9 @@ description: 依据可追溯资料创建、复查和修复角色卡、按归属�
 
 ```sh
 "$STARRY_FORGE_BIN" validate --source source.json --cases trigger-cases.json
+"$STARRY_FORGE_BIN" draft --source source.json --cases trigger-cases.json --output /绝对路径/新草稿目录
+"$STARRY_FORGE_BIN" verify-draft /绝对路径/新草稿目录
+"$STARRY_FORGE_BIN" check-projections /绝对路径/角色输出目录
 "$STARRY_FORGE_BIN" build --source source.json --cases trigger-cases.json --output /绝对路径/新目录
 "$STARRY_FORGE_BIN" verify /绝对路径/角色输出目录
 "$STARRY_FORGE_BIN" audit-model --source source.json
