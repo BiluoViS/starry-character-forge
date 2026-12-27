@@ -1,0 +1,12 @@
+{
+  "schema": "forge_batch_manifest_v1",
+  "roles": [],
+  "groups": [],
+  "roots": [],
+  "scope_note": "仅显式选定版本；不宣称所有中间历史",
+  "record_shapes": {
+    "role": {"id": "", "source": "", "cases": "", "before": ""},
+    "group": {"label": "", "roots": []},
+    "archive_root": {"name": "", "directory": "", "role_id": ""}
+  }
+}

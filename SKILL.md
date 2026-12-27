@@ -62,3 +62,4 @@ Windows PowerShell 用 `& $env:STARRY_FORGE_BIN` 替代上述程序位置。带�
 
 1. [逐项裁决](references/review-and-adjudication.md)前先读实际资产和当前作者源。确认错误、合理保留、证据不足分别记录在 [裁决单](assets/review-finding.template.json)。依赖关系不能证明重复注入，须核对最终提示词。
 2. 按[语义审读](references/semantic-review.md)逐处核验原文、反证与同义表达。语义台账与原生人物审计分别通过才可声称两项完成。仅改审读状态不能代替读原文。参见[回归反例](references/incident-regressions.md)。
+3. [批次与草稿](references/batch-release.md)只处理明确清单。审读材料、原文与旧版本留在角色工作目录外，不打入运行资产。内置文档不含 Python 辅助脚本，缺少入口时按清单人工核对并明确未执行项。

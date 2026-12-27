@@ -46,4 +46,6 @@ STARRY_FORGE_BIN=/绝对路径/已验证程序 python3 scripts/forge.py validate
 
 ## 独立工具与工作区验证
 
-- 原生工具维护校验、投影、草稿、编解码和人物测试判据。scripts/semantic_review.py 只处理外置台账。运行 `python -B scripts/test_review_ops.py` 验证；涉及前后版本 impact 的断言需要真实配对原生工具。
+- 原生工具维护校验、投影、草稿、编解码和人物测试判据。scripts/semantic_review.py 只处理外置台账，scripts/batch_ops.py 调用原生工具编排显式清单。运行 `python -B scripts/test_review_ops.py` 验证两者。
+- Windows 本机先核对预览组件 SHA-256，以 STARRY_FORGE_PREVIEW_SHA256 编译主仓 tools/dart/packaged_forge.dart。在主仓用 tools/package_forge_skill.py 加 --install-workspace、--windows-binary 和 --windows-preview 安装到 .trae/skills，再加 --check 回读。该本地安装不作为可分发包。
+- 文档包与内置副本不携带可执行脚本。更新本地安装只改维护源后重新生成，不直接编辑安装目录。测试时 STARRY_FORGE_BIN 指向本次构建，禁止使用旧版工具验收本次变更。
