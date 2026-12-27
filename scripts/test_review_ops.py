@@ -47,6 +47,38 @@ class SemanticContracts(unittest.TestCase):
     def test_init_never_claims_review(self):
         self.assertIn("coverage-missing", self.codes(initialize(self.source)))
 
+    def test_real_public_identity_conditions_and_worldbook_targets(self):
+        inventory = targets(self.source)
+        paths = {
+            "/brief/name", "/brief/work", "/units/duty/scope",
+            "/card/data/name", "/conditions/trust-stage-2/label",
+            "/conditions/trust-stage-2/requires", "/worldbooks/0/data/name",
+            "/worldbooks/0/data/description",
+            "/worldbooks/0/data/entries/0/comment",
+            "/worldbooks/0/data/entries/0/keys/0",
+        }
+        self.assertTrue(paths <= inventory.keys(), paths - inventory.keys())
+        self.assertNotIn("/worldbooks/0/data/entries/0/content/$ref", inventory)
+        self.assertNotIn("/evidence/0/excerpt", inventory)
+        self.assertNotIn("/profile/note", inventory)
+
+    def test_omitted_public_fields_do_not_pass_full_review(self):
+        prefixes = ("/conditions/", "/worldbooks/")
+        ledger = copy.deepcopy(self.ledger)
+        ledger["target_inventory"] = {
+            p: digest for p, digest in ledger["target_inventory"].items()
+            if not p.startswith(prefixes)}
+        ledger["coverage"] = [row for row in ledger["coverage"]
+                              if not row["pointer"].startswith(prefixes)]
+        ledger["claims"] = [claim for claim in ledger["claims"]
+                            if not claim["mentions"][0]["pointer"].startswith(prefixes)]
+        self.assertIn("inventory-incomplete", self.codes(ledger=ledger))
+        self.assertEqual(self.codes(), set())
+
+    def test_condition_text_drift_not_hidden_by_source_hash(self):
+        self.source["conditions"]["trust-stage-2"]["requires"] += " new"
+        self.ledger["source_sha256"] = sha(self.source)
+        self.assertIn("target-stale", self.codes())
     def test_missing_target_fails(self):
         self.ledger["target_inventory"].pop(next(iter(self.ledger["target_inventory"])))
         self.ledger["coverage"].pop(0)
@@ -107,6 +139,7 @@ class SemanticContracts(unittest.TestCase):
         self.source["units"]["duty"]["text"] += " new"
         result = impact(before, self.source, self.ledger)
         self.assertIn(b, result["required_review_targets"])
+        self.assertTrue({"conditions", "worldbooks"} <= set(result["required_search_domains"]))
         self.assertIn("semantic-sweep-missing", self.codes(before=before))
 
     def test_pointer_escape_supported(self):

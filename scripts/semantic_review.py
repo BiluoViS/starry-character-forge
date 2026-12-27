@@ -56,14 +56,30 @@ def targets(source):
         elif isinstance(value, list):
             for index, item in enumerate(value):
                 walk(item, pointer + "/" + str(index))
+    # Enumerate authored semantic surfaces, not container metadata or provenance.
+    # A $ref is already represented by its unique source unit above the projection.
     for uid, unit in source["units"].items():
-        walk(unit["text"], "/units/" + esc(uid) + "/text")
-    for field in ("timeline", "user_identity", "relationship", "shared_history", "experience"):
+        for field in ("text", "scope"):
+            walk(unit.get(field), "/units/" + esc(uid) + "/" + field)
+    for field in ("name", "work", "originality_statement", "timeline", "user_identity",
+                  "relationship", "shared_history", "experience"):
         walk(source["brief"].get(field), "/brief/" + field)
-    for field in ("description", "personality", "scenario", "system_prompt",
+    for field in ("name", "nickname", "description", "personality", "scenario", "system_prompt",
                   "post_history_instructions", "first_mes", "mes_example", "alternate_greetings",
-                  "creator_notes"):
+                  "group_only_greetings", "creator_notes", "tags"):
         walk(source["card"]["data"].get(field), "/card/data/" + field)
+    for cid, condition in source.get("conditions", {}).items():
+        for field in ("label", "requires"):
+            walk(condition.get(field), "/conditions/" + esc(cid) + "/" + field)
+    for index, book in enumerate(source.get("worldbooks", [])):
+        data = book["data"]
+        pointer = "/worldbooks/" + str(index) + "/data"
+        for field in ("name", "description"):
+            walk(data.get(field), pointer + "/" + field)
+        for entry_index, entry in enumerate(data.get("entries", [])):
+            entry_pointer = pointer + "/entries/" + str(entry_index)
+            for field in ("comment", "keys", "secondary_keys", "content"):
+                walk(entry.get(field), entry_pointer + "/" + field)
     walk(source.get("profile", {}), "/profile")
     for field in ("contexts", "patterns", "expression", "tensions", "tests"):
         walk(source.get("modeling", {}).get(field, []), "/modeling/" + field)
@@ -121,7 +137,7 @@ def impact(before, after, ledger=None):
             "required_review_targets": sorted(affected & new.keys()),
             "removed_targets": sorted(affected - new.keys()), "semantic_groups": groups,
             "candidates": candidates,
-            "required_search_domains": ["units", "brief", "card", "profile", "modeling"],
+            "required_search_domains": ["units", "brief", "card", "conditions", "worldbooks", "profile", "modeling"],
             "meaning": "Declared dependencies and manual claim groups only. Search all domains for unlinked paraphrases; candidates are not errors."}
 
 
