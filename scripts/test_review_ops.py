@@ -1,0 +1,219 @@
+#!/usr/bin/env python3
+"""Anonymous ledger/batch/gate contracts, not roleplay or a semantic accuracy test."""
+import copy
+import hashlib
+import json
+import tempfile
+import unittest
+from pathlib import Path
+import zipfile
+from semantic_review import audit, initialize, impact, sha, targets, save_new
+from batch_ops import archive_versions, snapshot, compare_snapshot, batch_build
+
+NOW = "2026-11-17T00:00:00+08:00"
+
+
+def ledger_for(source):
+    ledger = initialize(source)
+    for index, (p, text) in enumerate(targets(source).items()):
+        ledger["coverage"].append({"pointer": p, "target_sha256": sha(text), "status": "reviewed",
+            "atomization_note": "anonymous synthetic text only", "reviewer": "synthetic", "reviewed_at": NOW})
+        ledger["claims"].append({"id": "claim-" + str(index), "statement": text,
+            **{k: "not applicable in synthetic original" for k in ("speaker", "actor", "object", "timeline", "condition",
+                "quantifier", "causality", "epistemic_status", "event_key", "branch", "action_state")},
+            "adjudication": "original", "reading_ids": [], "counter_reading_ids": [],
+            "counter_decision": {"search_scope": "synthetic original", "action": "retain", "reason": "not canon"},
+            "mentions": [{"pointer": p, "start": 0, "end": len(text), "text": text,
+                "target_sha256": sha(text), "status": "reviewed", "finding": "synthetic integrity only",
+                "reviewer": "synthetic", "reviewed_at": NOW}]})
+    ledger["entry_review"] = {"status": "reviewed", "reviewer": "synthetic", "reviewed_at": NOW,
+        **{k: "synthetic check only" for k in ("history_basis", "no_reintroduction", "no_replayed_event", "user_agency", "occupation_not_only_entry")}}
+    return ledger
+
+
+class SemanticContracts(unittest.TestCase):
+    def setUp(self):
+        self.source = json.loads((Path(__file__).resolve().parents[1] /
+                                  "assets/minimal-runnable-example.json").read_bytes())
+        self.source["evidence"] = [{"id": "e-test", "excerpt": "匿名合成文本"}]
+        self.ledger = ledger_for(self.source)
+
+    def codes(self, ledger=None, source=None, before=None, roots=()):
+        return {x["code"] for x in audit(source or self.source, ledger or self.ledger, before, roots)["findings"]}
+
+    def test_full_synthetic_coverage_passes(self):
+        self.assertEqual(audit(self.source, self.ledger)["status"], "passed")
+
+    def test_init_never_claims_review(self):
+        self.assertIn("coverage-missing", self.codes(initialize(self.source)))
+
+    def test_missing_target_fails(self):
+        self.ledger["target_inventory"].pop(next(iter(self.ledger["target_inventory"])))
+        self.ledger["coverage"].pop(0)
+        self.assertIn("inventory-incomplete", self.codes())
+
+    def test_fragment_coverage_fails(self):
+        self.ledger["claims"][0]["mentions"][0]["end"] -= 1
+        self.ledger["claims"][0]["mentions"][0]["text"] = self.ledger["claims"][0]["mentions"][0]["text"][:-1]
+        self.assertIn("uncovered-text", self.codes())
+
+    def test_stale_source_not_hidden_by_ledger_hash(self):
+        self.source["units"]["duty"]["text"] += " change"
+        self.ledger["source_sha256"] = sha(self.source)
+        self.assertIn("target-stale", self.codes())
+
+    def test_unreviewed_mention_fails(self):
+        self.ledger["claims"][0]["mentions"][0]["status"] = "pending"
+        self.assertIn("mention-pending", self.codes())
+
+    def test_unknown_reading_rejected(self):
+        self.ledger["claims"][0]["reading_ids"] = ["unknown"]
+        with self.assertRaises(ValueError):
+            self.codes()
+
+    def test_real_quote_file_and_drift(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "raw.txt"
+            path.write_text("匿名合成文本", encoding="utf-8")
+            self.ledger["readings"] = [{"id": "reading", "evidence_id": "e-test",
+                "evidence_sha256": sha(self.source["evidence"][0]), "file": str(path),
+                "file_sha256": hashlib.sha256(path.read_bytes()).hexdigest(), "read_scope": "line1",
+                "status": "reviewed", "reviewer": "synthetic", "read_at": NOW}]
+            self.ledger["claims"][0].update(adjudication="supported", reading_ids=["reading"])
+            self.assertIn("reading-file-unverified", self.codes())
+            self.assertEqual(self.codes(roots=[Path(tmp)]), set())
+            path.write_text("changed", encoding="utf-8")
+            self.assertIn("reading-file-unverified", self.codes(roots=[Path(tmp)]))
+
+    def test_unknown_pointer_or_range_rejected(self):
+        self.ledger["claims"][0]["mentions"][0]["pointer"] = "/unknown"
+        with self.assertRaises(ValueError):
+            self.codes()
+
+    def test_counter_pending_blocks(self):
+        self.ledger["claims"][0]["counter_decision"]["action"] = "pending"
+        self.assertIn("counterdecision-pending", self.codes())
+
+    def test_entry_joint_review_required(self):
+        self.ledger["entry_review"] = {"status": "not_executed"}
+        self.assertIn("entry-review-pending", self.codes())
+
+    def test_semantic_group_reaches_unlinked_mirror(self):
+        before = copy.deepcopy(self.source)
+        a, b = "/units/duty/text", "/units/card-personality/text"
+        claim_a = next(c for c in self.ledger["claims"] if c["mentions"][0]["pointer"] == a)
+        claim_b = next(c for c in self.ledger["claims"] if c["mentions"][0]["pointer"] == b)
+        claim_a["mentions"] += claim_b["mentions"]
+        self.source["units"]["duty"]["text"] += " new"
+        result = impact(before, self.source, self.ledger)
+        self.assertIn(b, result["required_review_targets"])
+        self.assertIn("semantic-sweep-missing", self.codes(before=before))
+
+    def test_pointer_escape_supported(self):
+        self.source["units"]["a/b~c"] = copy.deepcopy(self.source["units"]["duty"])
+        ledger = ledger_for(self.source)
+        self.assertIn("/units/a~1b~0c/text", ledger["target_inventory"])
+        self.assertEqual(audit(self.source, ledger)["status"], "passed")
+
+    def test_new_report_never_overwrites(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "report.json"
+            save_new(path, {"a": 1})
+            with self.assertRaises(ValueError):
+                save_new(path, {"a": 2})
+
+class BatchContracts(unittest.TestCase):
+    def test_empty_baseline_cannot_certify_protection(self):
+        with self.assertRaises(ValueError):
+            compare_snapshot({"schema": "forge_protection_v1", "roots": {}})
+
+    def test_incomplete_batch_keeps_orphan_zip(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            package = root / "role.zip"
+            package.write_bytes(b"preserve")
+            with self.assertRaisesRegex(ValueError, "incomplete previous"):
+                batch_build({"roles": [{"id": "role"}]}, root)
+            self.assertEqual(package.read_bytes(), b"preserve")
+
+    def test_archive_readback_preserves_originals_and_count(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            a = root / "a"
+            a.mkdir()
+            (a / "one.txt").write_text("中文", encoding="utf-8")
+            before = snapshot({"roots": [str(a)]})
+            spec = {"groups": [{"label": "v1", "roots": [{"name": "a", "directory": str(a), "role_id": "test"}]},
+                               {"label": "v2", "roots": [{"name": "a", "directory": str(a), "role_id": "test"}]}]}
+            out = root / "versions.zip"
+            result = archive_versions(spec, out)
+            self.assertEqual((result["members"], result["unique_roles"], result["role_directory_snapshots"]), (2, 1, 2))
+            self.assertEqual(compare_snapshot(before)["status"], "passed")
+            with self.assertRaises(ValueError):
+                archive_versions(spec, out)
+
+    def test_collision_checked_before_write(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "raw.txt").write_text("x", encoding="utf-8")
+            row = {"name": "same", "directory": str(root)}
+            spec = {"groups": [{"label": "v1", "roots": [row, row]}]}
+            out = root / "bad.zip"
+            with self.assertRaises(ValueError):
+                archive_versions(spec, out)
+            self.assertFalse(out.exists())
+
+    def test_traversal_rejected_before_archive(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            spec = {"groups": [{"label": "../bad", "roots": [{"name": "x", "directory": str(root)}]}]}
+            with self.assertRaises(ValueError):
+                archive_versions(spec, root / "bad.zip")
+
+    def test_protection_detects_added_or_changed_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "raw.txt").write_text("x", encoding="utf-8")
+            before = snapshot({"roots": [str(root)]})
+            (root / "raw.txt").write_text("y", encoding="utf-8")
+            self.assertEqual(compare_snapshot(before)["status"], "failed")
+
+    def test_archive_cannot_write_inside_history(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "raw.txt").write_text("x", encoding="utf-8")
+            spec = {"groups": [{"label": "v1", "roots": [{"name": "a", "directory": str(root)}]}]}
+            with self.assertRaises(ValueError):
+                archive_versions(spec, root / "wrong.zip")
+            self.assertFalse((root / "wrong.zip").exists())
+
+    def test_draft_drift_and_batch_resume(self):
+        from forge import native
+        assets = Path(__file__).resolve().parents[1] / "assets"
+        source = assets / "minimal-runnable-example.json"
+        cases = assets / "minimal-trigger-cases.json"
+        spec = {"roles": [{"id": json.loads(source.read_bytes())["brief"]["id"],
+                           "source": str(source), "cases": str(cases)}]}
+        with tempfile.TemporaryDirectory() as tmp:
+            draft = Path(tmp) / "draft"
+            native("draft", "--source", source, "--cases", cases, "--output", draft)
+            native("verify-draft", draft)
+            (draft / "unplanned.starry").write_bytes(b"extra")
+            with self.assertRaises(ValueError):
+                native("verify-draft", draft)
+            output = Path(tmp) / "batch"
+            self.assertFalse(batch_build(spec, output)["roles"][0]["resumed"])
+            report = batch_build(spec, output)
+            self.assertTrue(report["roles"][0]["resumed"])
+            self.assertEqual(report["trigger_cases"], 4)
+            self.assertEqual(report["exact_cases"] + report["constraints_cases"], 4)
+            self.assertEqual(report["roles"][0]["character_model_review"]["status"], "failed")
+            self.assertIn("model_roleplay", report["not_executed"])
+            next(output.glob("*.zip")).write_bytes(b"broken")
+            with self.assertRaises(zipfile.BadZipFile) as failure:
+                batch_build(spec, output)
+            self.assertIn("zip", str(failure.exception).lower())
+
+
+if __name__ == "__main__":
+    unittest.main()

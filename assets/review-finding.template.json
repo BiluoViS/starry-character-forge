@@ -1,0 +1,20 @@
+{
+  "schema": "forge_review_finding_v1",
+  "id": "",
+  "target": {"package": "", "content_version": "", "build_version": "", "unit_ids": [], "surfaces": []},
+  "claim": "",
+  "evidence": [{"source_id": "", "locator": "", "quote": "", "read_scope": "", "speaker": "", "actor": "", "object": "", "timeline": "", "language_version": "", "support_finding": ""}],
+  "resolution_check": "not_executed",
+  "quote_check": "not_executed",
+  "semantic_review": "not_executed",
+  "adjudication": "pending",
+  "confidence": "",
+  "runtime_impact": {"direct": [], "transitive": [], "default_enabled": null, "host_observed": false},
+  "finding": "",
+  "repair": {"status": "not_executed", "action": "", "preserve": [], "remaining": []},
+  "supersedes": [],
+  "semantic_group_ids": [],
+  "counter_decision": {"action": "pending", "search_scope": "", "reason": ""},
+  "semantic_ledger": "",
+  "reviewed_at": ""
+}

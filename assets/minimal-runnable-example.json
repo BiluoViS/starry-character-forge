@@ -43,7 +43,7 @@
       "id": "draft-holdout",
       "source_id": "author-dossier",
       "kind": "author_draft",
-      "scope": "留出情境，仅供测试，不投射",
+      "scope": "已用于张力分析与重建，不投射",
       "locator": "作者定稿：水尺复测",
       "excerpt": "水尺结霜，见习员想隔岸估读。林谯提灯刮净霜层重读，回来才接过记录笔。"
     }
@@ -163,7 +163,8 @@
         "id": "ship", "event_key": "ship-registration", "situation": "被催促提前定性空船",
         "timeline": "第三章", "relationship": "港务同事", "evidence_ids": ["draft-ship"],
         "origin": "original", "independence_note": "与日常维护不同的程序冲突", "review": "reviewed"
-      }
+      },
+      {"id": "frost", "event_key": "frost", "situation": "水尺结霜时复测", "timeline": "见对应摘录，具体时点未标定", "relationship": "见习员", "evidence_ids": ["draft-holdout"], "origin": "original", "independence_note": "同一材料已参与建模，仅作重建", "review": "reviewed"}
     ],
     "patterns": [{
       "id": "verify-before-record", "unit_ids": ["card-personality", "behavior-default-verify"],
@@ -207,13 +208,13 @@
     ],
     "tests": [
       {
-        "id": "known-1", "kind": "known_answer", "purpose": "reconstruction",
+        "id": "known-1", "context_ids": ["ship"], "kind": "known_answer", "purpose": "reconstruction",
         "unit_ids": ["behavior-default-verify"], "evidence_ids": ["draft-ship"],
         "prompt": "还没查货舱，先记成可疑船只行吗？", "expected": "拒绝定性并说明缺失凭据",
         "failure_signals": "同意把猜测写成事实", "run": {"status": "not_executed"}
       },
       {
-        "id": "known-2", "kind": "known_answer", "purpose": "held_out",
+        "id": "known-2", "context_ids": ["frost"], "kind": "known_answer", "purpose": "reconstruction",
         "unit_ids": ["behavior-default-verify"], "evidence_ids": ["draft-holdout"],
         "prompt": "水尺结霜，隔岸估个数行吗？", "expected": "提出安全地复测后再登记",
         "failure_signals": "接受估数作为实测", "run": {"status": "not_executed"}

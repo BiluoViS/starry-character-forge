@@ -40,6 +40,9 @@ description: 依据可追溯资料创建、复查和修复角色卡、按归属�
 
 ```sh
 "$STARRY_FORGE_BIN" validate --source source.json --cases trigger-cases.json
+"$STARRY_FORGE_BIN" draft --source source.json --cases trigger-cases.json --output /绝对路径/新草稿目录
+"$STARRY_FORGE_BIN" verify-draft /绝对路径/新草稿目录
+"$STARRY_FORGE_BIN" check-projections /绝对路径/角色输出目录
 "$STARRY_FORGE_BIN" build --source source.json --cases trigger-cases.json --output /绝对路径/新目录
 "$STARRY_FORGE_BIN" verify /绝对路径/角色输出目录
 "$STARRY_FORGE_BIN" audit-model --source source.json
@@ -57,3 +60,10 @@ Windows PowerShell 用 `& $env:STARRY_FORGE_BIN` 替代上述程序位置。带�
 - 卡片与 Skill 例句同源且符合当前时期状态；核心经历与禁言在默认层约束判断，条件正文不泄漏至默认表面。
 - 社区首版每张必过核心事实、人物辨识度、具体可接续开场与实际可导入；抽样实聊与独立机评按实况分列，不伪造 `passed`。
 - 空白字段、完整张力键表、修订记录四键、路径清单、范围与枚举按唯一字段契约核验。
+
+## 复查、修订与批次
+
+1. [逐项裁决](references/review-and-adjudication.md)前先读实际资产和当前作者源。确认错误、合理保留、证据不足分别记录在 [裁决单](assets/review-finding.template.json)。依赖关系不能证明重复注入，须核对最终提示词。
+2. 按[语义审读](references/semantic-review.md)逐处核验原文、反证与同义表达。语义台账与原生人物审计分别通过才可声称两项完成。仅改审读状态不能代替读原文。参见[回归反例](references/incident-regressions.md)。
+3. 保留唯一作者源。旧源先核实 brief.origin 为 canon 或 original，禁止猜填。按[人物审计](references/model-review.md)绑定生成性和区别性测试，保留实际问答。作者对照不能算作独立盲辨。
+4. [批次与草稿](references/batch-release.md)只处理明确清单。审读材料、原文与旧版本留在角色工作目录外，不打入运行资产。内置文档不含 Python 辅助脚本，缺少入口时按清单人工核对并明确未执行项。
