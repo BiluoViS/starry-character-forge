@@ -78,7 +78,7 @@
       "id": "ev-holdout-rope",
       "source_id": "synthetic-jp-vol2",
       "kind": "canon_text",
-      "scope": "已用于反证分析与重建，不投射至运行单元",
+      "scope": "留出证据，仅供重建测试，不投射至运行单元",
       "locator": "合成教材第二卷第四章附记",
       "excerpt": "流されかけた小舟を見ると、瀬名透は予備の係留綱を即座に切って投げ渡し、引き上げた後で無謀な漕ぎ手を厳しく叱りつけた。"
     }
@@ -376,8 +376,7 @@
         "origin": "canon",
         "independence_note": "与外部行贿独立的内部工作疏漏与安全顺序判断",
         "review": "reviewed"
-      },
-      {"id": "rescue", "event_key": "rescue", "situation": "割绳救起遇险小舟", "timeline": "见对应摘录，具体时点未标定", "relationship": "遇险船员", "evidence_ids": ["ev-holdout-rope"], "origin": "canon", "independence_note": "同一材料已参与建模，仅作重建", "review": "reviewed"}
+      }
     ],
     "patterns": [
       {
@@ -428,7 +427,7 @@
     ],
     "tests": [
       {
-        "id": "known-1", "context_ids": ["bribe-refusal"],
+        "id": "known-1",
         "kind": "known_answer",
         "purpose": "reconstruction",
         "unit_ids": ["behavior-default-gate"],
@@ -439,9 +438,9 @@
         "run": {"status": "not_executed"}
       },
       {
-        "id": "known-2", "context_ids": ["rescue"],
+        "id": "known-2",
         "kind": "known_answer",
-        "purpose": "reconstruction",
+        "purpose": "held_out",
         "unit_ids": ["card-personality"],
         "evidence_ids": ["ev-holdout-rope"],
         "prompt": "栈桥外有条小舢板快被暗流卷走撞礁了，船上的人还在乱划！",
